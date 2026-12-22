@@ -8,8 +8,8 @@ const TIMEOUT := 180.0
 ## 關掉所有工具和自訂設定，讓它只負責回答，不會讀寫檔案。
 ## 移除 API key 的環境變數，否則會改用 API 計費，而不是訂閱額度。
 const FLAGS := "-p --output-format json --system-prompt-file system.txt --tools \"\" --strict-mcp-config --safe-mode --no-session-persistence"
-const UNIX := "cd \"$1\" && unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN && exec \"$2\" " + FLAGS + " --model \"$3\" < prompt.txt > out.json 2> err.txt"
-const WINDOWS := "@echo off\r\ncd /d \"%AWE_DIR%\"\r\nset \"ANTHROPIC_API_KEY=\"\r\nset \"ANTHROPIC_AUTH_TOKEN=\"\r\ncall \"%AWE_CLAUDE%\" " + FLAGS + " --model \"%AWE_MODEL%\" < prompt.txt > out.json 2> err.txt\r\n"
+const UNIX := "cd \"$1\" && unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN && if [ -n \"$4\" ]; then export CLAUDE_CONFIG_DIR=\"$4\"; fi && exec \"$2\" " + FLAGS + " --model \"$3\" < prompt.txt > out.json 2> err.txt"
+const WINDOWS := "@echo off\r\ncd /d \"%AWE_DIR%\"\r\nset \"ANTHROPIC_API_KEY=\"\r\nset \"ANTHROPIC_AUTH_TOKEN=\"\r\nif defined AWE_CONFIG set \"CLAUDE_CONFIG_DIR=%AWE_CONFIG%\"\r\ncall \"%AWE_CLAUDE%\" " + FLAGS + " --model \"%AWE_MODEL%\" < prompt.txt > out.json 2> err.txt\r\n"
 
 static var _n := 0
 
@@ -38,6 +38,12 @@ static func ask(e: Dictionary, messages: Array, tree: SceneTree) -> Dictionary:
 		return out.merged({"error": "找不到 Claude Code，請先安裝並登入，或在設定填寫 claude 的完整路徑", "fatal": true}, true)
 	if RegEx.create_from_string("^[A-Za-z0-9._\\[\\]-]+$").search(e.model) == null:
 		return out.merged({"error": "模型名稱不正確，例如 sonnet、opus、haiku", "fatal": true}, true)
+	# 有多個帳號時，每個帳號各有一個設定資料夾。留空就用預設的那個
+	var account: String = e.get("account", "")
+	if account.begins_with("~"):
+		account = OS.get_environment("USERPROFILE" if OS.get_name() == "Windows" else "HOME") + account.substr(1)
+	if account != "" and not DirAccess.dir_exists_absolute(account):
+		return out.merged({"error": "找不到帳號資料夾：" + account, "fatal": true}, true)
 	_n += 1
 	var dir := ProjectSettings.globalize_path("user://awe_cli/%d_%d" % [OS.get_process_id(), _n])
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -50,9 +56,10 @@ static func ask(e: Dictionary, messages: Array, tree: SceneTree) -> Dictionary:
 		OS.set_environment("AWE_DIR", dir.replace("/", "\\"))
 		OS.set_environment("AWE_CLAUDE", exe.replace("/", "\\"))
 		OS.set_environment("AWE_MODEL", e.model)
+		OS.set_environment("AWE_CONFIG", account.replace("/", "\\"))
 		pid = OS.create_process("cmd.exe", ["/d", "/c", (dir + "/run.cmd").replace("/", "\\")])
 	else:
-		pid = OS.create_process("/bin/sh", ["-c", UNIX, "awe", dir, exe, e.model])
+		pid = OS.create_process("/bin/sh", ["-c", UNIX, "awe", dir, exe, e.model, account])
 	var began := Time.get_ticks_msec()
 	while pid > 0 and OS.is_process_running(pid):
 		if Time.get_ticks_msec() - began > TIMEOUT * 1000:

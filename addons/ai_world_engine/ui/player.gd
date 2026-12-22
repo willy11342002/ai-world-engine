@@ -516,13 +516,15 @@ func _show_settings() -> void:
 	}[s.mode], 18, AweStyle.muted))
 	var e: Dictionary = s.endpoint()
 	var status := AweStyle.label(s.problem(), 20, AweStyle.accent)
-	for k in [["url", "模型網址，例如 https://…/v1"], ["model", "模型名稱"], ["key", "API key（本機模型通常不用填）"]]:
+	for k in [["url", "模型網址，例如 https://…/v1"], ["model", "模型名稱"], ["key", "API key（本機模型通常不用填）"], ["account", ""]]:
+		if not e.has(k[0]):
+			continue
 		if (s.locked and k[0] != "key") or (s.mode == "cli" and k[0] == "key"):
 			continue
 		var edit := LineEdit.new()
 		edit.placeholder_text = k[1]
 		if s.mode == "cli":
-			edit.placeholder_text = {"url": "claude 的完整路徑，留空會自動尋找", "model": "sonnet、opus 或 haiku"}[k[0]]
+			edit.placeholder_text = {"url": "claude 的完整路徑，留空會自動尋找", "model": "sonnet、opus 或 haiku", "account": "帳號資料夾，留空用預設帳號，例如 ~/.claude-work"}[k[0]]
 		edit.text = e[k[0]]
 		edit.secret = k[0] == "key"
 		edit.editable = not engine.thinking

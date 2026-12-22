@@ -19,7 +19,7 @@
 
 ### 開發時使用 Claude 月費方案
 
-在 Godot 編輯器裡執行遊戲時，設定會多一個「開發用：Claude Code 月費方案」。它呼叫你電腦上已登入的 `claude -p`，用你自己的訂閱額度試玩，不需要 API key。先在終端機執行一次 `claude` 完成登入即可。
+在 Godot 編輯器裡執行遊戲時，設定會多一個「開發用：Claude Code 月費方案」。它呼叫你電腦上已登入的 `claude -p`，用你自己的訂閱額度試玩，不需要 API key。先在終端機執行一次 `claude` 完成登入即可。有多個帳號時，用 `CLAUDE_CONFIG_DIR` 讓每個帳號各用一個資料夾登入，再把資料夾路徑填進設定的「帳號資料夾」。
 
 這個模式**只存在編輯器裡**，打包後的遊戲沒有這段程式。Anthropic 不允許第三方產品用 Free、Pro、Max、Ultra 帳號替使用者轉送請求（[官方說明](https://code.claude.com/docs/en/legal-and-compliance)），給玩家的版本請接 API 或本地模型。
 

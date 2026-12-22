@@ -15,7 +15,7 @@ var text_speed := 40.0
 var endpoints := {
 	"local": {"url": "http://localhost:11434/v1", "model": "", "key": ""},
 	"remote": {"url": "", "model": "", "key": ""},
-	"cli": {"url": "", "model": "sonnet", "key": ""},
+	"cli": {"url": "", "model": "sonnet", "key": "", "account": ""},
 }
 var path := PATH
 
@@ -52,6 +52,8 @@ func _load() -> void:
 		mode = f.get_value("llm", "mode", mode)
 	for m in endpoints:
 		endpoints[m].key = f.get_value(m, "key", "")
+		if endpoints[m].has("account"):
+			endpoints[m].account = f.get_value(m, "account", "")
 		if not locked:
 			for k in ["url", "model"]:
 				var v: String = f.get_value(m, k, "")

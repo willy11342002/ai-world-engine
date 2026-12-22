@@ -321,11 +321,14 @@ func test_claude_cli() -> void:
 		f.store_string("#!/bin/sh\n" + body)
 		f.close()
 		OS.execute("chmod", ["+x", fake])
-	write.call("{ echo \"$@\"; echo \"KEY=[$ANTHROPIC_API_KEY]\"; cat system.txt -; } > '%s'\n" % seen
+	write.call("{ echo \"$@\"; echo \"KEY=[$ANTHROPIC_API_KEY] ACCOUNT=[$CLAUDE_CONFIG_DIR]\"; cat system.txt -; } > '%s'\n" % seen
 		+ "printf '{\"is_error\":false,\"result\":\"{\\\\\"speech\\\\\":\\\\\"好\\\\\"}\",\"usage\":{\"input_tokens\":7,\"output_tokens\":3}}'")
 	var s := AweSettings.new()
 	s.mode = "cli"
 	s.endpoints.cli.url = fake
+	var account := ProjectSettings.globalize_path("user://帳號 二")
+	DirAccess.make_dir_recursive_absolute(account)
+	s.endpoints.cli.account = account
 	var p := AweProvider.new(s)
 	root.add_child(p)
 	OS.set_environment("ANTHROPIC_API_KEY", "不該用到")
@@ -336,11 +339,15 @@ func test_claude_cli() -> void:
 	ok(r.ok and r.data.speech == "好" and p.calls[0]["in"] == 7, "讀得到回應和用量")
 	ok("--model sonnet" in got and "-p" in got and "--tools" in got, "參數正確")
 	ok("KEY=[]" in got, "不會用到 API key，才會算在訂閱額度")
+	ok("ACCOUNT=[%s]" % account in got, "使用指定的帳號")
 	ok("系統提示" in got and nasty in got and not FileAccess.file_exists("/tmp/awe_pwned"), "輸入原樣傳遞，不會被當成指令執行")
 	ok(DirAccess.get_directories_at("user://awe_cli").is_empty(), "暫存檔用完就刪")
 	write.call("printf '{\"is_error\":true,\"result\":\"請先登入\"}'")
 	r = await p.ask("npc", "a", "b")
 	ok(not r.ok and "請先登入" in r.error, "未登入時看得到原因")
+	s.endpoints.cli.account = "~/沒有這個帳號"
+	r = await p.ask("npc", "a", "b")
+	ok(not r.ok and "找不到帳號資料夾" in r.error, "帳號資料夾打錯時有說明")
 	s.endpoints.cli.url = "/沒有這個檔"
 	r = await p.ask("npc", "a", "b")
 	ok(not r.ok and "找不到 Claude Code" in r.error, "沒安裝時有說明")
