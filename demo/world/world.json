@@ -1,0 +1,28 @@
+{
+  "player": "player",
+  "time": 1140,
+  "characters": {
+    "player": {"name": "店員", "is_player": true, "location": "shop", "money": 300, "authority": ["打烊時間"], "core_facts": ["你在這間書店打工"]},
+    "mei": {
+      "name": "阿梅", "location": "shop", "public": "書店老闆，六十歲，正在找東西", "activity": "拿手電筒找東西",
+      "authority": ["書店"], "goals": ["找到客人留下的便條"],
+      "core_facts": ["玩家是你請的店員"],
+      "self_knowledge": ["便條是你年輕時的朋友寫的"],
+      "voice": {"style": "慢條斯理，句子不長", "samples": ["別急，書不會跑。", "蠟燭在櫃台下面，小心燙。"]}
+    },
+    "ren": {
+      "name": "小任", "location": "street", "public": "騎腳踏車的學生", "activity": "躲雨", "core_facts": ["玩家是書店的店員"],
+      "self_knowledge": ["便條是你不小心夾帶出去的"],
+      "voice": {"style": "講話很快，常常自己接自己的話", "samples": ["啊那個，我可以解釋，真的。"]}
+    }
+  },
+  "locations": {
+    "shop": {"name": "書店", "description": "停電了，只有窗邊還有一點光", "adjacent": ["street"], "audible_to": {"street": "muffled"}},
+    "street": {"name": "騎樓", "description": "雨下得很大，整條街都是暗的", "adjacent": ["shop"], "audible_to": {"shop": "muffled"}}
+  },
+  "items": {
+    "note": {"name": "便條", "holder": "ren", "content": "明年春天，我會回來還你那本書"}
+  },
+  "relationships": {"player": {"mei": {}, "ren": {}}, "mei": {"player": {"trust": 20}}, "ren": {"player": {"trust": 0}}},
+  "facts": [{"subject": "便條", "relation": "作者", "object": "阿梅的老朋友", "locked": true}]
+}

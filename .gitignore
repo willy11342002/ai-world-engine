@@ -1,7 +1,10 @@
+.godot/
+build/
 __pycache__/
 *.pyc
+*.db
 .venv/
 .env
-*.db
 .pytest_cache/
-dist/
+*.egg-info/
+.DS_Store

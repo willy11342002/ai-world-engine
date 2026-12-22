@@ -1,0 +1,9 @@
+{
+  "id": "awe-demo",
+  "title": "停電的書店",
+  "subtitle": "三分鐘示範：一間書店、兩個人、一張遺失的便條。",
+  "start": "開場",
+  "hub_wait": 15,
+  "end_title": "示範結束",
+  "end_text": "打開 demo 資料夾，改幾行劇情再玩一次看看。"
+}
