@@ -68,6 +68,4 @@ world-engine 遊戲資料夾 --offline     # 不需要 API key，只確認流程
 
 ## 授權
 
-Copyright (C) 2026 willy11342002
-
-本專案以 [GNU AGPL v3](LICENSE) 或更新版本授權。修改後散布，或架成網路服務給別人使用時，必須依相同授權提供對應的原始碼。
+[MIT](LICENSE)。用引擎做出的遊戲可以閉源、可以販售，只要附上本引擎的版權與授權聲明。
